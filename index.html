@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graduation Countdown</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root{
+      --bg:#08111f;
+      --bg2:#0f172a;
+      --card:rgba(255,255,255,.08);
+      --card-border:rgba(255,255,255,.12);
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --soft:#94a3b8;
+      --accent:#60a5fa;
+      --accent2:#22d3ee;
+      --accent3:#34d399;
+      --shadow:0 20px 70px rgba(0,0,0,.35);
+      --radius:30px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      min-height:100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(96,165,250,.18), transparent 25%),
+        radial-gradient(circle at 85% 20%, rgba(34,211,238,.14), transparent 22%),
+        radial-gradient(circle at 50% 100%, rgba(52,211,153,.12), transparent 28%),
+        linear-gradient(160deg, var(--bg), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .shell{
+      width:100%;
+      max-width:460px;
+      position:relative;
+    }
+
+    .glow{
+      position:absolute;
+      inset:auto 0 0 0;
+      height:180px;
+      filter:blur(60px);
+      opacity:.55;
+      background:linear-gradient(90deg, rgba(96,165,250,.18), rgba(34,211,238,.2), rgba(52,211,153,.16));
+      z-index:0;
+    }
+
+    .card{
+      position:relative;
+      z-index:1;
+      background:var(--card);
+      border:1px solid var(--card-border);
+      border-radius:var(--radius);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:var(--shadow);
+      padding:22px 18px 18px;
+      overflow:hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg, rgba(255,255,255,.05), transparent 20%, transparent 80%, rgba(255,255,255,.03));
+      pointer-events:none;
+    }
+
+    .top{
+      text-align:center;
+      position:relative;
+      z-index:1;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      padding:8px 12px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:.82rem;
+      margin-bottom:14px;
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:linear-gradient(135deg, var(--accent2), var(--accent3));
+      box-shadow:0 0 18px rgba(34,211,238,.7);
+      animation:pulse 2s infinite;
+    }
+
+    @keyframes pulse{
+      0%,100%{transform:scale(1);opacity:1}
+      50%{transform:scale(1.35);opacity:.65}
+    }
+
+    h1{
+      margin:0;
+      font-size:1.7rem;
+      line-height:1.15;
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+
+    .sub{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:.98rem;
+      line-height:1.45;
+    }
+
+    .ring-wrap{
+      margin:22px 0 10px;
+      display:flex;
+      justify-content:center;
+      position:relative;
+      z-index:1;
+    }
+
+    .ring{
+      width:270px;
+      height:270px;
+      position:relative;
+    }
+
+    svg{
+      width:100%;
+      height:100%;
+      transform:rotate(-90deg);
+      overflow:visible;
+    }
+
+    .center{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      text-align:center;
+      padding:24px;
+    }
+
+    .percent{
+      font-size:2.6rem;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:-.03em;
+      margin-bottom:8px;
+    }
+
+    .percent-label{
+      color:var(--muted);
+      font-size:.96rem;
+    }
+
+    .main-number{
+      text-align:center;
+      margin:10px 0 18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .days{
+      font-size:2.35rem;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:-.03em;
+    }
+
+    .days-text{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:1rem;
+    }
+
+    .mini-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:12px;
+      position:relative;
+      z-index:1;
+    }
+
+    .stat{
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      padding:14px;
+      min-height:84px;
+    }
+
+    .label{
+      color:var(--soft);
+      font-size:.82rem;
+      margin-bottom:10px;
+    }
+
+    .value{
+      font-size:1.15rem;
+      font-weight:800;
+      line-height:1.25;
+    }
+
+    .wide{
+      margin-top:4px;
+      padding:14px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:22px;
+      position:relative;
+      z-index:1;
+    }
+
+    .progress-bar{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      overflow:hidden;
+      margin:10px 0 8px;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      box-shadow:0 0 20px rgba(52,211,153,.25);
+      transition:width .8s ease;
+    }
+
+    .footer{
+      text-align:center;
+      margin-top:14px;
+      color:var(--soft);
+      font-size:.78rem;
+      position:relative;
+      z-index:1;
+    }
+
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:9;
+      display:none;
+    }
+
+    @media (max-width:420px){
+      .card{padding:20px 14px 16px}
+      h1{font-size:1.5rem}
+      .ring{width:235px;height:235px}
+      .percent{font-size:2.2rem}
+      .days{font-size:2rem}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="shell">
+    <div class="glow"></div>
+
+    <div class="card">
+      <div class="top">
+        <div class="badge"><span class="dot"></span>Live graduation tracker</div>
+        <h1>My Graduation Countdown</h1>
+        <div class="sub">Started on <strong>29 Aug 2021</strong> • Graduation on <strong>24 Jun 2026</strong></div>
+      </div>
+
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60a5fa"></stop>
+                <stop offset="55%" stop-color="#22d3ee"></stop>
+                <stop offset="100%" stop-color="#34d399"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="16"></circle>
+            <circle id="ring" cx="120" cy="120" r="96" fill="none" stroke="url(#ringGrad)" stroke-width="16" stroke-linecap="round"></circle>
+          </svg>
+
+          <div class="center">
+            <div class="percent" id="percent">0%</div>
+            <div class="percent-label">completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-number">
+        <div class="days" id="daysRemaining">0 days</div>
+        <div class="days-text">remaining until graduation</div>
+      </div>
+
+      <div class="mini-row">
+        <div class="stat">
+          <div class="label">Days passed</div>
+          <div class="value" id="daysPassed">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Total study days</div>
+          <div class="value" id="totalDays">0</div>
+        </div>
+      </div>
+
+      <div class="mini-row">
+        <div class="stat">
+          <div class="label">Today</div>
+          <div class="value" id="today">-</div>
+        </div>
+        <div class="stat">
+          <div class="label">Time left</div>
+          <div class="value" id="timeLeft">-</div>
+        </div>
+      </div>
+
+      <div class="wide">
+        <div class="label">Journey progress</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="bar"></div>
+        </div>
+        <div class="value" id="status">Updating live</div>
+      </div>
+
+      <div class="footer">Open this page any time. It updates automatically using your current date and time.</div>
+    </div>
+  </div>
+
+  <script>
+    const START_DATE = new Date("2021-08-29T00:00:00");
+    const END_DATE = new Date("2026-06-24T23:59:59");
+
+    const ring = document.getElementById("ring");
+    const percentEl = document.getElementById("percent");
+    const daysRemainingEl = document.getElementById("daysRemaining");
+    const daysPassedEl = document.getElementById("daysPassed");
+    const totalDaysEl = document.getElementById("totalDays");
+    const todayEl = document.getElementById("today");
+    const timeLeftEl = document.getElementById("timeLeft");
+    const statusEl = document.getElementById("status");
+    const barEl = document.getElementById("bar");
+
+    const radius = 96;
+    const circumference = 2 * Math.PI * radius;
+    ring.style.strokeDasharray = circumference;
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function formatTimeLeft(ms) {
+      if (ms <= 0) return "Completed";
+
+      const totalSeconds = Math.floor(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+      if (days > 0) return `${days}d ${hours}h`;
+      if (hours > 0) return `${hours}h ${minutes}m`;
+      return `${minutes}m`;
+    }
+
+    function celebrate() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.style.display = "block";
+
+      function resize() {
+        canvas.width = window.innerWidth * devicePixelRatio;
+        canvas.height = window.innerHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      }
+      resize();
+
+      const pieces = Array.from({ length: 140 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * -window.innerHeight,
+        w: 6 + Math.random() * 8,
+        h: 8 + Math.random() * 12,
+        vx: -2 + Math.random() * 4,
+        vy: 2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vr: -6 + Math.random() * 12
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          const colors = ["#60a5fa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"];
+          ctx.fillStyle = colors[(Math.floor(p.x + p.y) % colors.length + colors.length) % colors.length];
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) requestAnimationFrame(draw);
+        else canvas.style.display = "none";
+      }
+      draw();
+
+      window.addEventListener("resize", resize, { once: true });
+    }
+
+    let hasCelebrated = false;
+
+    function updateCountdown() {
+      const now = new Date();
+      const totalMs = END_DATE - START_DATE;
+      const elapsedMs = now - START_DATE;
+      const remainingMs = END_DATE - now;
+
+      const totalDays = Math.ceil((END_DATE - START_DATE) / 86400000);
+      const daysPassed = clamp(Math.floor((now - START_DATE) / 86400000), 0, totalDays);
+      const daysRemaining = Math.max(Math.ceil(remainingMs / 86400000), 0);
+
+      const progress = clamp(elapsedMs / totalMs, 0, 1);
+      const percent = progress * 100;
+
+      ring.style.strokeDashoffset = circumference - (progress * circumference);
+      barEl.style.width = `${percent}%`;
+
+      percentEl.textContent = `${percent.toFixed(1)}%`;
+      daysRemainingEl.textContent = `${daysRemaining} ${daysRemaining === 1 ? "day" : "days"}`;
+      daysPassedEl.textContent = daysPassed.toLocaleString();
+      totalDaysEl.textContent = totalDays.toLocaleString();
+      todayEl.textContent = formatDate(now);
+      timeLeftEl.textContent = formatTimeLeft(remainingMs);
+
+      if (now < START_DATE) {
+        statusEl.textContent = "Your study journey has not started yet.";
+      } else if (remainingMs <= 0) {
+        percentEl.textContent = "100%";
+        daysRemainingEl.textContent = "0 days";
+        timeLeftEl.textContent = "Completed";
+        statusEl.textContent = "Graduation reached. You did it 🎓";
+        if (!hasCelebrated) {
+          celebrate();
+          hasCelebrated = true;
+        }
+      } else {
+        statusEl.textContent = "Live and dynamic. It updates automatically every second.";
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
