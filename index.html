@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graduation Countdown</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: system-ui;
+  background: linear-gradient(160deg,#0f172a,#1e293b);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.sub {
+  color: #cbd5e1;
+  margin: 10px 0 20px;
+}
+
+.circle {
+  width: 220px;
+  height: 220px;
+  margin: auto;
+  position: relative;
+}
+
+svg {
+  transform: rotate(-90deg);
+}
+
+.percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.days {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.days-sub {
+  color: #cbd5e1;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.box {
+  background: rgba(255,255,255,0.08);
+  padding: 15px;
+  border-radius: 15px;
+}
+
+.label {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.value {
+  font-weight: bold;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>My Graduation Countdown</h1>
+  <div class="sub">29 Aug 2021 → 24 Jun 2026</div>
+
+  <div class="circle">
+    <svg width="220" height="220">
+      <circle cx="110" cy="110" r="90" stroke="#334155" stroke-width="12" fill="none"/>
+      <circle id="progress" cx="110" cy="110" r="90"
+        stroke="#22d3ee" stroke-width="12" fill="none"
+        stroke-linecap="round"/>
+    </svg>
+    <div class="percent" id="percent">0%</div>
+  </div>
+
+  <div class="days" id="days">0 days</div>
+  <div class="days-sub">remaining until graduation</div>
+
+  <div class="grid">
+    <div class="box">
+      <div class="label">Days passed</div>
+      <div class="value" id="passed">0</div>
+    </div>
+
+    <div class="box">
+      <div class="label">Total days</div>
+      <div class="value" id="total">0</div>
+    </div>
+
+    <div class="box">
+      <div class="label">Today</div>
+      <div class="value" id="today">-</div>
+    </div>
+
+    <div class="box">
+      <div class="label">Time left</div>
+      <div class="value" id="time">-</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const start = new Date("2021-08-29");
+const end = new Date("2026-06-24T23:59:59");
+
+const circle = document.getElementById("progress");
+const percentEl = document.getElementById("percent");
+const daysEl = document.getElementById("days");
+const passedEl = document.getElementById("passed");
+const totalEl = document.getElementById("total");
+const todayEl = document.getElementById("today");
+const timeEl = document.getElementById("time");
+
+const r = 90;
+const c = 2 * Math.PI * r;
+circle.style.strokeDasharray = c;
+
+function update() {
+  const now = new Date();
+
+  const totalMs = end - start;
+  const elapsed = now - start;
+  const remaining = end - now;
+
+  const progress = Math.min(Math.max(elapsed / totalMs, 0), 1);
+  const percent = (progress * 100).toFixed(1);
+
+  const totalDays = Math.ceil((end - start) / 86400000);
+  const passed = Math.max(0, Math.floor((now - start) / 86400000));
+  const remainingDays = Math.max(0, Math.ceil(remaining / 86400000));
+
+  circle.style.strokeDashoffset = c - (progress * c);
+
+  percentEl.textContent = percent + "%";
+  daysEl.textContent = remainingDays + " days";
+  passedEl.textContent = passed;
+  totalEl.textContent = totalDays;
+  todayEl.textContent = now.toDateString();
+
+  if (remaining <= 0) {
+    timeEl.textContent = "Done 🎓";
+  } else {
+    const d = Math.floor(remaining / 86400000);
+    const h = Math.floor((remaining % 86400000) / 3600000);
+    timeEl.textContent = `${d}d ${h}h`;
+  }
+}
+
+update();
+setInterval(update, 1000);
+</script>
+
+</body>
+</html>
